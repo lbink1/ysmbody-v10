@@ -32,7 +32,8 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
-import net.neoforged.neoforge.event.entity.EntityRemoveEvent;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -430,10 +431,13 @@ public class BodyLogicHandler {
         }
     }
 
-    @SubscribeEvent
-    public static void onArmorStandRemoved(EntityRemoveEvent event) {
+  @SubscribeEvent
+    public static void onArmorStandRemoved(EntityLeaveLevelEvent event) {
         if (!(event.getEntity() instanceof ArmorStand stand)) return;
         if (stand.level().isClientSide || !(stand.level() instanceof ServerLevel serverLevel)) return;
+
+        Entity.RemovalReason reason = stand.getRemovalReason();
+        if (reason == null || !reason.shouldDestroy()) return;
 
         if (stand.getPersistentData().contains("YsmBodyItem")) {
             ItemStack body = ItemStack.parseOptional(
